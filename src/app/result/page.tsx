@@ -13,7 +13,6 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { Disclaimer } from "@/components/Disclaimer";
-import { FeedbackDrawer } from "@/components/FeedbackDrawer";
 import { PolicyCard } from "@/components/PolicyCard";
 import {
   getOrCreateSessionId,
@@ -374,9 +373,6 @@ export default function ResultPage() {
           )}
         </section>
       )}
-
-      {/* 10초 이상 머무르면 노출되는 사용자 테스트 피드백 설문 */}
-      <FeedbackDrawer />
 
       <Disclaimer />
     </div>
