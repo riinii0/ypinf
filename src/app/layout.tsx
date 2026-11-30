@@ -19,8 +19,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const isDemoMode = Boolean(process.env.DEMO_TODAY);
-
   return (
     <html lang="ko">
       <head>
@@ -32,7 +30,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-bg font-sans text-navy antialiased">
-        <AppShell isDemoMode={isDemoMode}>{children}</AppShell>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

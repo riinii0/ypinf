@@ -19,14 +19,9 @@ export function toKstDateOnly(input: Date | string): Date {
 }
 
 /**
- * Asia/Seoul 기준 오늘 날짜를 반환한다.
- * DEMO_TODAY(YYYY-MM-DD) 환경변수가 있으면 해당 날짜로 고정한다.
+ * Asia/Seoul 기준 실제 오늘 날짜를 반환한다.
  */
 export function getTodayKst(): Date {
-  const demo = process.env.DEMO_TODAY?.trim();
-  if (demo && /^\d{4}-\d{2}-\d{2}$/.test(demo)) {
-    return toKstDateOnly(demo);
-  }
   return toKstDateOnly(new Date());
 }
 

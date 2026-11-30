@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { diffDaysKst, formatDateYmd, getTodayKst } from "@/lib/date";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const today = getTodayKst();
   const policies = await prisma.policy.findMany({

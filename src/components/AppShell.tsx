@@ -11,13 +11,7 @@ const NAV_ITEMS = [
   { href: "/my", match: ["/my", "/login"], label: "내 지원금", icon: User },
 ];
 
-export function AppShell({
-  children,
-  isDemoMode,
-}: {
-  children: React.ReactNode;
-  isDemoMode?: boolean;
-}) {
+export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   const isActive = (match: string[]) =>
@@ -61,16 +55,6 @@ export function AppShell({
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-24 pt-5 md:pb-12">
         {children}
       </main>
-
-      {isDemoMode && (
-        <div
-          role="status"
-          aria-label="시연 모드 활성화됨"
-          className="fixed bottom-20 right-3 z-40 rounded-full bg-navy/85 px-2.5 py-1 text-[11px] font-medium text-white shadow md:bottom-4"
-        >
-          시연 모드
-        </div>
-      )}
 
       <nav
         aria-label="하단 모바일 메뉴"
