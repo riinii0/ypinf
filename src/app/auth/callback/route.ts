@@ -24,18 +24,32 @@ export async function GET(req: NextRequest) {
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.redirect(new URL(`/login?returnTo=${encodeURIComponent(returnTo)}`, req.url));
+    return NextResponse.redirect(
+      new URL(`/login?returnTo=${encodeURIComponent(returnTo)}`, req.url)
+    );
   }
 
   // 1) Cross-device / cross-browser 매직링크 (PKCE 쿠키 불필요)
-  if (tokenHash && typeParam && ALLOWED_OTP_TYPES.has(typeParam)) {
-    const { error } = await supabase.auth.verifyOtp({
-      token_hash: tokenHash,
-      type: typeParam,
-    });
-    if (!error) {
-      return NextResponse.redirect(new URL(returnTo, req.url));
+  // Confirm signup(signup) / Magic Link(magiclink) / 통합(email) 타입 차이를 모두 수용
+  if (tokenHash) {
+    const candidates: EmailOtpType[] = [];
+    if (typeParam && ALLOWED_OTP_TYPES.has(typeParam)) {
+      candidates.push(typeParam);
     }
+    for (const fallback of ["email", "magiclink", "signup"] as EmailOtpType[]) {
+      if (!candidates.includes(fallback)) candidates.push(fallback);
+    }
+
+    for (const otpType of candidates) {
+      const { error } = await supabase.auth.verifyOtp({
+        token_hash: tokenHash,
+        type: otpType,
+      });
+      if (!error) {
+        return NextResponse.redirect(new URL(returnTo, req.url));
+      }
+    }
+
     return NextResponse.redirect(
       new URL(
         `/login?returnTo=${encodeURIComponent(returnTo)}&error=link_expired`,
