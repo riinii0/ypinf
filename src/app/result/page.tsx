@@ -37,6 +37,7 @@ export default function ResultPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showInfo, setShowInfo] = useState(false);
+  const [showCheckPolicies, setShowCheckPolicies] = useState(true);
   const [showIneligible, setShowIneligible] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -174,6 +175,9 @@ export default function ResultPage() {
 
   const { profile, summary } = data;
   const hasMatches = summary.activeItems.length > 0;
+  const visibleItems = showCheckPolicies
+    ? summary.activeItems
+    : summary.activeItems.filter((item) => item.judgement.verdict === "ELIGIBLE");
 
   return (
     <div className="space-y-5">
@@ -258,18 +262,63 @@ export default function ResultPage() {
       {/* 해당·확인 필요 목록 또는 0건 안내 */}
       {hasMatches ? (
         <section aria-label="추천 지원 정책 목록" className="space-y-3">
-          <h2 className="text-sm font-bold text-navy">
-            금액순 맞춤 정책 ({summary.activeItems.length}개)
-          </h2>
-          {summary.activeItems.map((item) => (
-            <PolicyCard
-              key={item.policy.id}
-              policy={item.policy}
-              rule={item.rule}
-              judgement={item.judgement}
-              fromPage="result"
-            />
-          ))}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-navy">
+              금액순 맞춤 정책 ({visibleItems.length}개)
+            </h2>
+
+            {summary.checkCount > 0 && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showCheckPolicies}
+                onClick={() => setShowCheckPolicies((v) => !v)}
+                className={`inline-flex min-h-[36px] items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                  showCheckPolicies
+                    ? "border-accent/40 bg-accent/10 text-navy"
+                    : "border-navy/15 bg-white text-navy/65 hover:bg-navy/5"
+                }`}
+              >
+                <span>확인 필요 정책 표시 ({summary.checkCount}개)</span>
+                <span
+                  aria-hidden="true"
+                  className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition ${
+                    showCheckPolicies ? "justify-end bg-accent" : "justify-start bg-navy/25"
+                  }`}
+                >
+                  <span className="h-3 w-3 rounded-full bg-white shadow-xs" />
+                </span>
+              </button>
+            )}
+          </div>
+
+          {visibleItems.length > 0 ? (
+            visibleItems.map((item) => (
+              <PolicyCard
+                key={item.policy.id}
+                policy={item.policy}
+                rule={item.rule}
+                judgement={item.judgement}
+                fromPage="result"
+              />
+            ))
+          ) : (
+            <div className="rounded-2xl border border-navy/10 bg-white p-5 text-center">
+              <p className="text-sm font-semibold text-navy">
+                바로 해당되는 정책만 필터링했을 때 표시할 항목이 없어요.
+              </p>
+              <p className="mt-1 text-xs text-navy/65">
+                추가 조건 확인이 필요한 정책 {summary.checkCount}개를 함께 볼 수 있습니다.
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowCheckPolicies(true)}
+                className="mt-3 inline-flex min-h-[42px] items-center rounded-xl bg-accent px-4 text-xs font-bold text-white hover:bg-accent/90"
+              >
+                확인 필요 정책 함께 보기
+              </button>
+            </div>
+          )}
         </section>
       ) : (
         <section className="rounded-2xl border border-navy/10 bg-white p-6 text-center">
